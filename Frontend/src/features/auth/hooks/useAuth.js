@@ -1,14 +1,11 @@
 import { useContext, useEffect } from "react";
-import { AuthContext } from "../auth.context";
+import { AuthContext } from "../context";
 import { login, register, logout, getMe } from "../services/auth.api";
-
-
 
 export const useAuth = () => {
 
     const context = useContext(AuthContext)
     const { user, setUser, loading, setLoading } = context
-
 
     const handleLogin = async ({ email, password }) => {
         setLoading(true)
@@ -16,7 +13,7 @@ export const useAuth = () => {
             const data = await login({ email, password })
             setUser(data.user)
         } catch (err) {
-
+            console.error("Login failed:", err)
         } finally {
             setLoading(false)
         }
@@ -28,7 +25,7 @@ export const useAuth = () => {
             const data = await register({ username, email, password })
             setUser(data.user)
         } catch (err) {
-
+            console.error("Registration failed:", err)
         } finally {
             setLoading(false)
         }
@@ -37,10 +34,10 @@ export const useAuth = () => {
     const handleLogout = async () => {
         setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
         } catch (err) {
-
+            console.error("Logout failed:", err)
         } finally {
             setLoading(false)
         }
@@ -50,10 +47,11 @@ export const useAuth = () => {
 
         const getAndSetUser = async () => {
             try {
-
                 const data = await getMe()
                 setUser(data.user)
-            } catch (err) { } finally {
+            } catch (err) {
+                console.error("Failed to fetch current user:", err)
+            } finally {
                 setLoading(false)
             }
         }
