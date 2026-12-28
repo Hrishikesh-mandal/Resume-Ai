@@ -8,8 +8,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND_IMAGE: ${{ github.repository_owner }}/resume-ai-backend
-  FRONTEND_IMAGE: ${{ github.repository_owner }}/resume-ai-frontend
+  BACKEND_IMAGE: hrishikesh-mandal/resume-ai-backend
+  FRONTEND_IMAGE: hrishikesh-mandal/resume-ai-frontend
 
 jobs:
   frontend-ci:
