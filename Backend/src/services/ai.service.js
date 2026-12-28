@@ -32,8 +32,33 @@ const interviewReportSchema = z.object({
     title: z.string().describe("The title of the job for which the interview report is generated"),
 })
 
-async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
 
+async function generateWithRetry(config, maxRetries = 3) {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            return await ai.models.generateContent(config);
+        } catch (error) {
+            const status = error.status || error.code;
+
+            const isRetryable = [429, 500, 502, 503, 504].includes(Number(status));
+
+            if (!isRetryable || attempt === maxRetries) {
+                throw error;
+            }
+
+            const delay = Math.min(1000 * (2 ** attempt), 8000);
+
+            console.log(
+                `Gemini API error (${status}). Retrying in ${delay / 1000}s...`
+            );
+
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+}
+
+
+async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
 
     const prompt = `Generate an interview report for a candidate with the following details:
                         Resume: ${resume}
@@ -41,7 +66,7 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
                         Job Description: ${jobDescription}
 `
 
-    const response = await ai.models.generateContent({
+    const response = await generateWithRetry({
         model: "gemini-3-flash-preview",
         contents: prompt,
         config: {
@@ -51,7 +76,6 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
     })
 
     return JSON.parse(response.text)
-
 
 }
 
@@ -95,7 +119,7 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
                         The resume should not be so lengthy, it should ideally be 1-2 pages long when converted to PDF. Focus on quality rather than quantity and make sure to include all the relevant information that can increase the candidate's chances of getting an interview call for the given job description.
                     `
 
-    const response = await ai.models.generateContent({
+    const response = await generateWithRetry({
         model: "gemini-3-flash-preview",
         contents: prompt,
         config: {

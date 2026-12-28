@@ -13,7 +13,13 @@ const Home = () => {
     const navigate = useNavigate()
 
     const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current.files[ 0 ]
+        const resumeFile = resumeInputRef.current.files[0]
+
+        if (!jobDescription.trim() || (!resumeFile && !selfDescription.trim())) {
+            alert("Add a job description, plus a resume or self-description.")
+            return
+        }
+        
         const data = await generateReport({ jobDescription, selfDescription, resumeFile })
         navigate(`/interview/${data._id}`)
     }
